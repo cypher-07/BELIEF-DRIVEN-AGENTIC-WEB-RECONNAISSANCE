@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+scans/
+*.log
+# trained model weights (not distributed)
+_models/
+*.pkl

@@ -1,0 +1,939 @@
+{
+  "_meta": {
+    "description": "Belief-MDP reconnaissance model, extracted from thesis Chapter 3 and Appendix. Pure simulation parameters: Bayesian network + abstract action pool. No real tools or targets.",
+    "source": "chapterThree.tex, Appendix.tex",
+    "n_observable": 12,
+    "belief_encoding_dim": 44,
+    "cost_model": {
+      "formula": "c(a)=w1*tau_norm+w2*ell_norm",
+      "w1": 0.5,
+      "w2": 0.5,
+      "normalisation": "min-max over the 22-action pool"
+    },
+    "greedy_policy": {
+      "lambda": 1.0,
+      "criterion": "argmax EIG(a,b)-lambda*c(a) over unexecuted actions",
+      "stopping": {
+        "S1": "all k: max_v P(C_k=v) >= 1-eps_resolve",
+        "S2": "max net score < delta",
+        "S3": "spent cost >= C_max",
+        "S4": "all actions executed"
+      }
+    },
+    "resolution": {
+      "exact_case_epsilon": 0.0,
+      "note": "Chapter 4 analysis uses exact point-mass resolution (eps=0). Chapter 3 S1 uses a tolerance eps_resolve."
+    }
+  },
+  "variables": [
+    {
+      "id": "C1",
+      "label": "CMS",
+      "type": "observable",
+      "domain": [
+        "WordPress",
+        "Joomla",
+        "Drupal",
+        "Custom/None"
+      ],
+      "parents": []
+    },
+    {
+      "id": "C2",
+      "label": "Hosting",
+      "type": "observable",
+      "domain": [
+        "AWS",
+        "Cloudflare",
+        "GCP",
+        "Other"
+      ],
+      "parents": []
+    },
+    {
+      "id": "C3",
+      "label": "CDN",
+      "type": "observable",
+      "domain": [
+        "Cloudflare",
+        "Google Cloud",
+        "Amazon S3",
+        "Local/Other"
+      ],
+      "parents": [
+        "C2"
+      ]
+    },
+    {
+      "id": "C4",
+      "label": "WAF",
+      "type": "observable",
+      "domain": [
+        "CF WAF",
+        "AWS WAF",
+        "Akamai",
+        "None"
+      ],
+      "parents": [
+        "C3"
+      ]
+    },
+    {
+      "id": "C5",
+      "label": "Frontend",
+      "type": "observable",
+      "domain": [
+        "React",
+        "Angular",
+        "Vue",
+        "jQuery",
+        "Static"
+      ],
+      "parents": [
+        "C6"
+      ]
+    },
+    {
+      "id": "C6",
+      "label": "Backend",
+      "type": "observable",
+      "domain": [
+        "PHP",
+        "Python",
+        "Java",
+        "Node.js",
+        "Ruby",
+        "Unknown"
+      ],
+      "parents": [
+        "C1"
+      ]
+    },
+    {
+      "id": "C7",
+      "label": "API type",
+      "type": "observable",
+      "domain": [
+        "REST",
+        "None/Other"
+      ],
+      "parents": [
+        "C6"
+      ]
+    },
+    {
+      "id": "C8",
+      "label": "TLS version",
+      "type": "observable",
+      "domain": [
+        "TLS 1.3",
+        "TLS 1.2",
+        "None"
+      ],
+      "parents": [
+        "C3",
+        "CS"
+      ]
+    },
+    {
+      "id": "C9",
+      "label": "Auth mechanism",
+      "type": "observable",
+      "domain": [
+        "SSO/OAuth",
+        "Local",
+        "None"
+      ],
+      "parents": [
+        "CS"
+      ]
+    },
+    {
+      "id": "C10",
+      "label": "Security headers",
+      "type": "observable",
+      "domain": [
+        "Full",
+        "Partial",
+        "Missing"
+      ],
+      "parents": [
+        "CS"
+      ]
+    },
+    {
+      "id": "C11",
+      "label": "Admin exposure",
+      "type": "observable",
+      "domain": [
+        "Exposed",
+        "Hidden",
+        "None"
+      ],
+      "parents": [
+        "C1"
+      ]
+    },
+    {
+      "id": "C12",
+      "label": "Sensitive files",
+      "type": "observable",
+      "domain": [
+        "Exposed",
+        "Hidden",
+        "None"
+      ],
+      "parents": [
+        "C1"
+      ]
+    },
+    {
+      "id": "CS",
+      "label": "Security posture",
+      "type": "latent",
+      "domain": [
+        "Strong",
+        "Moderate",
+        "Weak"
+      ],
+      "parents": []
+    }
+  ],
+  "observable": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12"
+  ],
+  "latent": [
+    "CS"
+  ],
+  "edges": [
+    [
+      "C1",
+      "C6"
+    ],
+    [
+      "C1",
+      "C11"
+    ],
+    [
+      "C1",
+      "C12"
+    ],
+    [
+      "C2",
+      "C3"
+    ],
+    [
+      "C3",
+      "C4"
+    ],
+    [
+      "C3",
+      "C8"
+    ],
+    [
+      "C6",
+      "C5"
+    ],
+    [
+      "C6",
+      "C7"
+    ],
+    [
+      "CS",
+      "C8"
+    ],
+    [
+      "CS",
+      "C9"
+    ],
+    [
+      "CS",
+      "C10"
+    ]
+  ],
+  "priors": {
+    "C1": [
+      0.42,
+      0.03,
+      0.02,
+      0.53
+    ],
+    "C2": [
+      0.2,
+      0.12,
+      0.11,
+      0.57
+    ],
+    "CS": [
+      0.13,
+      0.27,
+      0.6
+    ]
+  },
+  "cpts": {
+    "C3": {
+      "parents": [
+        "C2"
+      ],
+      "table": {
+        "AWS": [
+          0.05,
+          0.05,
+          0.33,
+          0.57
+        ],
+        "Cloudflare": [
+          0.93,
+          0.01,
+          0.01,
+          0.05
+        ],
+        "GCP": [
+          0.01,
+          0.48,
+          0.01,
+          0.5
+        ],
+        "Other": [
+          0.02,
+          0.01,
+          0.01,
+          0.96
+        ]
+      }
+    },
+    "C4": {
+      "parents": [
+        "C3"
+      ],
+      "table": {
+        "Cloudflare": [
+          0.99,
+          0.0,
+          0.0,
+          0.01
+        ],
+        "Google Cloud": [
+          0.01,
+          0.02,
+          0.01,
+          0.96
+        ],
+        "Amazon S3": [
+          0.01,
+          0.88,
+          0.01,
+          0.1
+        ],
+        "Local/Other": [
+          0.01,
+          0.01,
+          0.03,
+          0.95
+        ]
+      }
+    },
+    "C6": {
+      "parents": [
+        "C1"
+      ],
+      "table": {
+        "WordPress": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Joomla": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Drupal": [
+          0.96,
+          0.0,
+          0.0,
+          0.04,
+          0.0,
+          0.0
+        ],
+        "Custom/None": [
+          0.07,
+          0.19,
+          0.08,
+          0.07,
+          0.06,
+          0.53
+        ]
+      }
+    },
+    "C5": {
+      "parents": [
+        "C6"
+      ],
+      "table": {
+        "PHP": [
+          0.06,
+          0.01,
+          0.06,
+          0.3,
+          0.57
+        ],
+        "Python": [
+          0.25,
+          0.01,
+          0.03,
+          0.13,
+          0.58
+        ],
+        "Java": [
+          0.04,
+          0.0,
+          0.01,
+          0.03,
+          0.92
+        ],
+        "Node.js": [
+          0.72,
+          0.01,
+          0.06,
+          0.01,
+          0.2
+        ],
+        "Ruby": [
+          0.13,
+          0.03,
+          0.1,
+          0.12,
+          0.62
+        ],
+        "Unknown": [
+          0.01,
+          0.01,
+          0.0,
+          0.02,
+          0.96
+        ]
+      }
+    },
+    "C7": {
+      "parents": [
+        "C6"
+      ],
+      "table": {
+        "PHP": [
+          0.05,
+          0.95
+        ],
+        "Python": [
+          0.2,
+          0.8
+        ],
+        "Java": [
+          0.06,
+          0.94
+        ],
+        "Node.js": [
+          0.06,
+          0.94
+        ],
+        "Ruby": [
+          0.68,
+          0.32
+        ],
+        "Unknown": [
+          0.06,
+          0.94
+        ]
+      }
+    },
+    "C8": {
+      "parents": [
+        "C3",
+        "CS"
+      ],
+      "table": {
+        "Cloudflare|Strong": [
+          0.95,
+          0.05,
+          0.0
+        ],
+        "Cloudflare|Moderate": [
+          0.94,
+          0.05,
+          0.01
+        ],
+        "Cloudflare|Weak": [
+          0.9,
+          0.07,
+          0.03
+        ],
+        "Google Cloud|Strong": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "Google Cloud|Moderate": [
+          0.95,
+          0.05,
+          0.0
+        ],
+        "Google Cloud|Weak": [
+          0.97,
+          0.02,
+          0.01
+        ],
+        "Amazon S3|Strong": [
+          0.98,
+          0.02,
+          0.0
+        ],
+        "Amazon S3|Moderate": [
+          0.96,
+          0.04,
+          0.0
+        ],
+        "Amazon S3|Weak": [
+          0.91,
+          0.08,
+          0.01
+        ],
+        "Local/Other|Strong": [
+          0.89,
+          0.11,
+          0.0
+        ],
+        "Local/Other|Moderate": [
+          0.87,
+          0.08,
+          0.05
+        ],
+        "Local/Other|Weak": [
+          0.77,
+          0.11,
+          0.12
+        ]
+      }
+    },
+    "C9": {
+      "parents": [
+        "CS"
+      ],
+      "table": {
+        "Strong": [
+          0.51,
+          0.09,
+          0.4
+        ],
+        "Moderate": [
+          0.53,
+          0.06,
+          0.41
+        ],
+        "Weak": [
+          0.25,
+          0.05,
+          0.7
+        ]
+      }
+    },
+    "C10": {
+      "parents": [
+        "CS"
+      ],
+      "table": {
+        "Strong": [
+          0.05,
+          0.94,
+          0.01
+        ],
+        "Moderate": [
+          0.01,
+          0.9,
+          0.09
+        ],
+        "Weak": [
+          0.0,
+          0.28,
+          0.72
+        ]
+      }
+    },
+    "C11": {
+      "parents": [
+        "C1"
+      ],
+      "table": {
+        "WordPress": [
+          0.69,
+          0.13,
+          0.18
+        ],
+        "Joomla": [
+          0.71,
+          0.17,
+          0.12
+        ],
+        "Drupal": [
+          0.85,
+          0.1,
+          0.05
+        ],
+        "Custom/None": [
+          0.11,
+          0.08,
+          0.81
+        ]
+      }
+    },
+    "C12": {
+      "parents": [
+        "C1"
+      ],
+      "table": {
+        "WordPress": [
+          0.44,
+          0.27,
+          0.29
+        ],
+        "Joomla": [
+          0.52,
+          0.28,
+          0.2
+        ],
+        "Drupal": [
+          0.32,
+          0.35,
+          0.33
+        ],
+        "Custom/None": [
+          0.1,
+          0.1,
+          0.8
+        ]
+      }
+    }
+  },
+  "tools": [
+    {
+      "id": "a1",
+      "name": "whois",
+      "tau_s": 1,
+      "ell_tokens": 200,
+      "tau_norm": 0.0,
+      "ell_norm": 0.058824,
+      "cost": 0.029412,
+      "covers": [
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "id": "a2",
+      "name": "dns_lookup",
+      "tau_s": 1,
+      "ell_tokens": 250,
+      "tau_norm": 0.0,
+      "ell_norm": 0.117647,
+      "cost": 0.058824,
+      "covers": [
+        "C2",
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "robots_txt",
+      "tau_s": 1,
+      "ell_tokens": 300,
+      "tau_norm": 0.0,
+      "ell_norm": 0.176471,
+      "cost": 0.088235,
+      "covers": [
+        "C1",
+        "C11",
+        "C12"
+      ]
+    },
+    {
+      "id": "a4",
+      "name": "ssl_check",
+      "tau_s": 2,
+      "ell_tokens": 200,
+      "tau_norm": 0.008403,
+      "ell_norm": 0.058824,
+      "cost": 0.033613,
+      "covers": [
+        "C3",
+        "C8"
+      ]
+    },
+    {
+      "id": "a5",
+      "name": "security_txt",
+      "tau_s": 1,
+      "ell_tokens": 150,
+      "tau_norm": 0.0,
+      "ell_norm": 0.0,
+      "cost": 0.0,
+      "covers": [
+        "C9",
+        "C10"
+      ]
+    },
+    {
+      "id": "a6",
+      "name": "web_dork",
+      "tau_s": 5,
+      "ell_tokens": 500,
+      "tau_norm": 0.033613,
+      "ell_norm": 0.411765,
+      "cost": 0.222689,
+      "covers": [
+        "C1",
+        "C3",
+        "C7",
+        "C9",
+        "C11",
+        "C12"
+      ]
+    },
+    {
+      "id": "a7",
+      "name": "wappalyzer",
+      "tau_s": 3,
+      "ell_tokens": 400,
+      "tau_norm": 0.016807,
+      "ell_norm": 0.294118,
+      "cost": 0.155462,
+      "covers": [
+        "C1",
+        "C3",
+        "C5",
+        "C6"
+      ]
+    },
+    {
+      "id": "a8",
+      "name": "favup",
+      "tau_s": 3,
+      "ell_tokens": 200,
+      "tau_norm": 0.016807,
+      "ell_norm": 0.058824,
+      "cost": 0.037815,
+      "covers": [
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "id": "a9",
+      "name": "subfinder",
+      "tau_s": 8,
+      "ell_tokens": 300,
+      "tau_norm": 0.058824,
+      "ell_norm": 0.176471,
+      "cost": 0.117647,
+      "covers": [
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "id": "a10",
+      "name": "httpx",
+      "tau_s": 4,
+      "ell_tokens": 600,
+      "tau_norm": 0.02521,
+      "ell_norm": 0.529412,
+      "cost": 0.277311,
+      "covers": [
+        "C1",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C10"
+      ]
+    },
+    {
+      "id": "a11",
+      "name": "nmap_quick",
+      "tau_s": 10,
+      "ell_tokens": 400,
+      "tau_norm": 0.07563,
+      "ell_norm": 0.294118,
+      "cost": 0.184874,
+      "covers": [
+        "C3",
+        "C4",
+        "C8"
+      ]
+    },
+    {
+      "id": "a12",
+      "name": "wpscan",
+      "tau_s": 15,
+      "ell_tokens": 700,
+      "tau_norm": 0.117647,
+      "ell_norm": 0.647059,
+      "cost": 0.382353,
+      "covers": [
+        "C1",
+        "C11",
+        "C12"
+      ]
+    },
+    {
+      "id": "a13",
+      "name": "droopescan",
+      "tau_s": 15,
+      "ell_tokens": 700,
+      "tau_norm": 0.117647,
+      "ell_norm": 0.647059,
+      "cost": 0.382353,
+      "covers": [
+        "C1",
+        "C11"
+      ]
+    },
+    {
+      "id": "a14",
+      "name": "joomscan",
+      "tau_s": 15,
+      "ell_tokens": 700,
+      "tau_norm": 0.117647,
+      "ell_norm": 0.647059,
+      "cost": 0.382353,
+      "covers": [
+        "C1",
+        "C11",
+        "C12"
+      ]
+    },
+    {
+      "id": "a15",
+      "name": "cmseek",
+      "tau_s": 10,
+      "ell_tokens": 500,
+      "tau_norm": 0.07563,
+      "ell_norm": 0.411765,
+      "cost": 0.243697,
+      "covers": [
+        "C1"
+      ]
+    },
+    {
+      "id": "a16",
+      "name": "wafw00f",
+      "tau_s": 3,
+      "ell_tokens": 250,
+      "tau_norm": 0.016807,
+      "ell_norm": 0.117647,
+      "cost": 0.067227,
+      "covers": [
+        "C4"
+      ]
+    },
+    {
+      "id": "a17",
+      "name": "oauth_probe",
+      "tau_s": 2,
+      "ell_tokens": 200,
+      "tau_norm": 0.008403,
+      "ell_norm": 0.058824,
+      "cost": 0.033613,
+      "covers": [
+        "C9"
+      ]
+    },
+    {
+      "id": "a18",
+      "name": "nuclei_gen",
+      "tau_s": 30,
+      "ell_tokens": 1000,
+      "tau_norm": 0.243697,
+      "ell_norm": 1.0,
+      "cost": 0.621849,
+      "covers": [
+        "C1",
+        "C4",
+        "C10",
+        "C11"
+      ]
+    },
+    {
+      "id": "a19",
+      "name": "nuclei_cms",
+      "tau_s": 20,
+      "ell_tokens": 800,
+      "tau_norm": 0.159664,
+      "ell_norm": 0.764706,
+      "cost": 0.462185,
+      "covers": [
+        "C1",
+        "C11",
+        "C12"
+      ]
+    },
+    {
+      "id": "a20",
+      "name": "testssl",
+      "tau_s": 20,
+      "ell_tokens": 600,
+      "tau_norm": 0.159664,
+      "ell_norm": 0.529412,
+      "cost": 0.344538,
+      "covers": [
+        "C8",
+        "C10"
+      ]
+    },
+    {
+      "id": "a21",
+      "name": "nmap_full",
+      "tau_s": 120,
+      "ell_tokens": 800,
+      "tau_norm": 1.0,
+      "ell_norm": 0.764706,
+      "cost": 0.882353,
+      "covers": [
+        "C3",
+        "C4",
+        "C6",
+        "C8"
+      ]
+    },
+    {
+      "id": "a22",
+      "name": "ffuf",
+      "tau_s": 60,
+      "ell_tokens": 900,
+      "tau_norm": 0.495798,
+      "ell_norm": 0.882353,
+      "cost": 0.689076,
+      "covers": [
+        "C7",
+        "C11",
+        "C12"
+      ]
+    }
+  ]
+}
