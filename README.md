@@ -17,9 +17,8 @@ implementation/
 │   ├── belief_driven_planner.py   # Greedy-EIG tool selector
 │   ├── bayesian_network.py, bayesian_network_impl.py
 │   └── config.py, metrics.py
-├── study4/
-│   └── rl_selectors.py       # learned-model adapter (ports MB/MF into the recon loop)
 └── simulation result/        # learned-model subsystem (model-based FVI + model-free DQN)
+    ├── rl_selectors.py            # adapter: ports MB/MF selectors into the recon loop
     ├── model.py, belief.py, actions.py, policies.py, model.json
     ├── results/eval_rl_comparison.py            # ModelBased (FVI) + ModelFree (DQN/QMLP)
     ├── results/conditions/conditions_common.py
@@ -55,7 +54,7 @@ implementation/
 - **Belief-driven (Greedy EIG):** `Belief Refinement/belief_driven_planner.py` +
   `belief_state.py`. Selects tools by `score(a) = EIG(a) − λ·(cost/COST_MAX)` with
   **λ = 1** (equal weight to one unit of EIG and one normalized unit of cost).
-- **Learned models:** `study4/rl_selectors.py` ports the trained **model-based**
+- **Learned models:** `simulation result/rl_selectors.py` ports the trained **model-based**
   (fitted value iteration value net, `policies.MLP`) and **model-free**
   (DQN Q-net, `eval_rl_comparison.QMLP`) selectors into the recon loop.
 
@@ -68,5 +67,5 @@ cd "simulation result/eval/reveal"
 python reveal_train.py          # writes mb_full.pkl / mf_full.pkl into _models/
 ```
 
-`study4/rl_selectors.py` then loads `simulation result/eval/reveal/_models/{mb,mf}_full.pkl`
+`simulation result/rl_selectors.py` then loads `simulation result/eval/reveal/_models/{mb,mf}_full.pkl`
 at deployment time. Requires `numpy`, `scipy`, `matplotlib` (in `requirements.txt`).
